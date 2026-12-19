@@ -5,7 +5,7 @@
 ## 动机
 
 会话标题栏（`conversation.session.header.actions`）中的上下文标签——
-例如所属工作区（`dsh-workspace-title-badge`）与 Agent 预设（`dsh-preset-switch`）——共享同一种交互形态：
+例如所属工作区（`dsh-workspace-title-badge`）与 Agent 预设（`dsh-agent-preset-switch`）——共享同一种交互形态：
 静息时只展示图标与单行文字，指针悬停、键盘可见聚焦或弹出层打开时在文字紧邻右侧滑出一枚 24×24px 操作按钮，
 无悬停能力的触屏设备常驻显示。
 
