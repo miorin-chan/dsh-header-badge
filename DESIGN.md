@@ -21,7 +21,7 @@
 
 | 提供 | 不提供 |
 | --- | --- |
-| 标题栏标签行布局、单行截断与 4px 间距、24px 折叠槽位（`overflow: clip`）与 160ms/120ms 滑出按钮样式常量 | 具体菜单组件、菜单数据、确认弹窗或上下文菜单桥接 |
+| 标题栏标签行布局、单行截断（默认 `12em`，支持 `--dsh-header-badge-max-width` 覆写）与 4px 间距、24px 折叠槽位（`overflow: clip`）、160ms/120ms 滑出按钮样式常量，以及共享样式 `HEADER_BADGE_CSS`（标题保底优先与 `prefers-reduced-motion` 降级） | 具体菜单组件、菜单数据、确认弹窗或上下文菜单桥接 |
 | 悬停能力检测 `isHoverCapable`、可见键盘焦点判定 `isVisibleKeyboardFocus`（自动排除 `data-dsh-automatic-focus`） | 宿主 slot 注册、工作区查询或智能体预设读写 |
 | 共享状态机 `useHeaderBadgeReveal`（含 portaled 弹层关闭后的 `:hover` 回收）、纯渲染器 `renderHeaderBadge` 与组件 `HeaderBadge` | 具体图标资源与多语言文案 |
 
@@ -36,6 +36,7 @@
 | 场景 | 可观察结果 |
 | --- | --- |
 | 几何与节奏完全统一 | 任意消费本包的标题栏标签在文字右侧与 24×24px 按钮盒之间保持严格一致的 4px 间距、0 → 24px 折叠槽位与 -10px → 0 滑出动画，不产生跨条目偏移。 |
+| 标题优先与无抖动 | 窄行下会话标题 `<nav>` 保持自身宽度（受标题区 `100%` 上限约束），徽标被自然向右推进标题区淡出裁剪；悬停展开按钮时不挤压或晃动左侧标题；`prefers-reduced-motion: reduce` 下禁用滑出过渡。 |
 | 焦点与弹层关闭回收 | 指针点开再关闭、按 `Escape`（触发 `data-dsh-automatic-focus`）或选择 portaled 菜单项后，只要指针不在标签上，按钮立即收回；真实键盘 `Tab` 聚焦时仍可滑出。 |
 | 触屏与降级 | 非 hover 设备常驻按钮；省略 `action` 时退化为纯展示标签且不挂载悬停监听。 |
 | 零宿主类型泄漏 | 编译产物与 `.d.ts` 不含 `@deepseek-ai/*` 或 Node 环境类型依赖。 |

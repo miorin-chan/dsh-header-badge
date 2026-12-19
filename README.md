@@ -21,4 +21,8 @@ pnpm add -D @miorin/dsh-header-badge
   renders the unified icon + truncated text + collapsible 24×24px slide-out action slot (`4px` gap, `overflow: clip`,
   `160ms` slide, `120ms` opacity fade), with an optional `wrapButton` hook for native `<Menu>` anchors.
 - `isHoverCapable(win?)` / `isVisibleKeyboardFocus(target)`: shared pointer-capability and focus helpers.
-- `HEADER_BADGE_*`: shared style constants used by `renderHeaderBadge`.
+- `HEADER_BADGE_*`: shared style constants used by `renderHeaderBadge` (including `--dsh-header-badge-max-width`,
+  defaulting to `12em`).
+- `HEADER_BADGE_CSS`: shared stylesheet that keeps the session title ahead
+  of `header.actions` badges (pushing overflowing badges into the header cluster's fade clip
+  and preventing hover-reveal title jumps) and respects `prefers-reduced-motion: reduce`.

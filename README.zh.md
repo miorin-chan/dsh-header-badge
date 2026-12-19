@@ -20,4 +20,7 @@ pnpm add -D @miorin/dsh-header-badge
   渲染统一的「14px 图标 + 单行截断文案 + 可折叠 24×24px 滑出按钮槽」（4px 间距、`overflow: clip`、160ms 滑出、
   120ms 淡入），支持通过 `wrapButton` 在按钮外包裹原生 `<Menu>` 锚点。
 - `isHoverCapable(win?)` / `isVisibleKeyboardFocus(target)`：共享悬停能力与焦点判定工具。
-- `HEADER_BADGE_*`：`renderHeaderBadge` 使用的统一样式常量。
+- `HEADER_BADGE_*`：`renderHeaderBadge` 使用的统一样式常量（文字上限通过 `--dsh-header-badge-max-width` 调整，
+  默认 `12em`）。
+- `HEADER_BADGE_CSS`：共享样式表，让会话标题优先保底（将超宽标签自然推进标题区右侧淡出裁剪，
+  避免悬停展开时晃动标题）并统一遵循 `prefers-reduced-motion: reduce`。

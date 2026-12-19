@@ -21,11 +21,32 @@ export const HEADER_BADGE_ICON_STYLE: React.CSSProperties = {
 /** Single-line badge text, truncated before trailing header actions clip. */
 export const HEADER_BADGE_TEXT_STYLE: React.CSSProperties = {
   minWidth: 0,
-  maxWidth: '14em',
+  maxWidth: 'var(--dsh-header-badge-max-width, 12em)',
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
 }
+
+/**
+ * Shared stylesheet for session-header badges:
+ * - Keeps the breadcrumb `<nav>` at its natural width (capped at 100% of the
+ *   title cluster so long titles still ellipsize on very narrow rows) while
+ *   pushing `header.actions` badges outward into the cluster's right-edge fade
+ *   and clip instead of shrinking or jolting the title on hover.
+ * - Disables slide-out transitions under `prefers-reduced-motion: reduce`.
+ */
+export const HEADER_BADGE_CSS = `
+nav:has(+ div > [data-slot="conversation.session.header.actions"] [data-header-badge]) {
+  flex-shrink: 0;
+  max-width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-header-badge] > [data-header-badge-action-slot],
+  [data-header-badge] [data-header-badge-action] {
+    transition: none !important;
+  }
+}
+`
 
 /**
  * Collapsible slot for the trailing 24px action button. At rest it takes zero
@@ -321,6 +342,7 @@ export function renderHeaderBadge(reveal: HeaderBadgeReveal, props: HeaderBadgeP
 
   return h('span', {
     ref: reveal.rootRef,
+    'data-header-badge': '',
     ...(props.className !== undefined ? { className: props.className } : {}),
     style: props.style !== undefined ? { ...HEADER_BADGE_STYLE, ...props.style } : HEADER_BADGE_STYLE,
     ...extra,

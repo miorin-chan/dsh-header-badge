@@ -9,10 +9,12 @@ import {
   HEADER_BADGE_ACTION_BUTTON_STYLE,
   HEADER_BADGE_ACTION_SLOT_REVEALED_STYLE,
   HEADER_BADGE_ACTION_SLOT_STYLE,
+  HEADER_BADGE_CSS,
   HEADER_BADGE_STYLE,
   HEADER_BADGE_TEXT_STYLE,
   isHoverCapable,
   isVisibleKeyboardFocus,
+  renderHeaderBadge,
 } from '../dist/index.js'
 
 test('isHoverCapable defaults to true and respects explicit non-hover devices', () => {
@@ -39,7 +41,7 @@ test('isVisibleKeyboardFocus accepts genuine :focus-visible and rejects automati
 
 test('exports unified badge layout and slide-out geometry tokens', () => {
   assert.equal(HEADER_BADGE_STYLE.gap, '4px')
-  assert.equal(HEADER_BADGE_TEXT_STYLE.maxWidth, '14em')
+  assert.equal(HEADER_BADGE_TEXT_STYLE.maxWidth, 'var(--dsh-header-badge-max-width, 12em)')
   assert.equal(HEADER_BADGE_ACTION_SLOT_STYLE.width, 0)
   assert.equal(HEADER_BADGE_ACTION_SLOT_STYLE.marginInlineStart, '-4px')
   assert.equal(HEADER_BADGE_ACTION_SLOT_STYLE.overflow, 'clip')
@@ -55,6 +57,30 @@ test('exports unified badge layout and slide-out geometry tokens', () => {
   assert.equal(HEADER_BADGE_ACTION_BUTTON_REVEALED_STYLE.pointerEvents, 'auto')
   assert.equal(HEADER_BADGE_ACTION_BUTTON_HOVER_ACCENTS.background, 'var(--dsw-alias-interactive-bg-hover)')
   assert.equal(HEADER_BADGE_ACTION_BUTTON_DISABLED_STYLE.color, 'var(--dsw-alias-label-dimmed)')
+})
+
+test('exports shared CSS for title protection and reduced motion and marks the badge root', () => {
+  assert.match(HEADER_BADGE_CSS, /nav:has\(\+ div > \[data-slot="conversation\.session\.header\.actions"\] \[data-header-badge\]\)/)
+  assert.match(HEADER_BADGE_CSS, /flex-shrink:\s*0/)
+  assert.match(HEADER_BADGE_CSS, /max-width:\s*100%/)
+  assert.match(HEADER_BADGE_CSS, /@media \(prefers-reduced-motion: reduce\)/)
+  const node = renderHeaderBadge({
+    revealed: false,
+    buttonHovered: false,
+    rootRef: { current: null },
+    slotStyle: HEADER_BADGE_ACTION_SLOT_STYLE,
+    buttonStyle: HEADER_BADGE_ACTION_BUTTON_STYLE,
+    rootPointerProps: {},
+    buttonInteractionProps: {
+      onFocus: () => {},
+      onBlur: () => {},
+      onKeyDown: () => {},
+      onPointerDown: () => {},
+      onPointerEnter: () => {},
+      onPointerLeave: () => {},
+    },
+  }, { label: 'Workspace' })
+  assert.equal((node.props as Record<string, unknown>)['data-header-badge'], '')
 })
 
 test('published declarations do not leak @deepseek-ai or Node ambient references', async () => {
