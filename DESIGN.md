@@ -5,7 +5,7 @@
 ## 动机
 
 会话标题栏（`conversation.session.header.actions`）中的上下文标签——
-例如所属工作区（`dsh-workspace-title-badge`）与 Agent 预设（`dsh-agent-preset-switch`）——共享同一种交互形态：
+例如所属工作区（`dsh-workspace-title-badge`）与智能体预设（`dsh-agent-preset-switch`）——共享同一种交互形态：
 静息时只展示图标与单行文字，指针悬停、键盘可见聚焦或弹出层打开时在文字紧邻右侧滑出一枚 24×24px 操作按钮，
 无悬停能力的触屏设备常驻显示。
 
@@ -22,7 +22,7 @@
 | 提供 | 不提供 |
 | --- | --- |
 | 标题栏标签行布局、单行截断与 4px 间距、24px 折叠槽位（`overflow: clip`）与 160ms/120ms 滑出按钮样式常量 | 具体菜单组件、菜单数据、确认弹窗或上下文菜单桥接 |
-| 悬停能力检测 `isHoverCapable`、可见键盘焦点判定 `isVisibleKeyboardFocus`（自动排除 `data-dsh-automatic-focus`） | 宿主 slot 注册、工作区查询或 Agent 预设读写 |
+| 悬停能力检测 `isHoverCapable`、可见键盘焦点判定 `isVisibleKeyboardFocus`（自动排除 `data-dsh-automatic-focus`） | 宿主 slot 注册、工作区查询或智能体预设读写 |
 | 共享状态机 `useHeaderBadgeReveal`（含 portaled 弹层关闭后的 `:hover` 回收）、纯渲染器 `renderHeaderBadge` 与组件 `HeaderBadge` | 具体图标资源与多语言文案 |
 
 ## 分发：构建期内联
