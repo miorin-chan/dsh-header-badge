@@ -71,6 +71,8 @@ test('exports shared CSS for title protection, direct triggers, and reduced moti
   assert.match(HEADER_BADGE_CSS, /flex-shrink:\s*0/)
   assert.match(HEADER_BADGE_CSS, /max-width:\s*100%/)
   assert.match(HEADER_BADGE_CSS, /:where\(\[data-header-badge-trigger\]\)\s*\{[\s\S]*margin-inline:\s*-3px/)
+  assert.match(HEADER_BADGE_CSS, /\[data-header-badge-trigger\]\s*\{[\s\S]*cursor:\s*pointer/)
+  assert.match(HEADER_BADGE_CSS, /\[data-header-badge-trigger\]:disabled\s*\{[\s\S]*cursor:\s*default/)
   assert.match(HEADER_BADGE_CSS, /\[data-header-badge-trigger\]:focus-visible:not\(\[data-dsh-automatic-focus\]\)/)
   assert.match(HEADER_BADGE_CSS, /\[data-header-badge-trigger\]:hover:not\(:disabled\)/)
   assert.match(HEADER_BADGE_CSS, /\[data-header-badge-trigger\]\[aria-expanded="true"\]/)
@@ -86,7 +88,7 @@ test('exports shared CSS for title protection, direct triggers, and reduced moti
 test('renders direct-click trigger badge by default with left- and right-click menu activation', () => {
   const clicks: string[] = []
   const node = renderHeaderBadge({
-    className: 'custom-badge',
+    className: 'custom-badge custom-trigger',
     style: { color: 'var(--dsw-alias-label-secondary)' },
     icon: React.createElement('svg'),
     label: 'Standard',
@@ -96,7 +98,6 @@ test('renders direct-click trigger badge by default with left- and right-click m
       title: 'Default tools.',
       expanded: true,
       active: true,
-      buttonClassName: 'custom-trigger',
       onClick: () => { clicks.push('click') },
     },
   })
@@ -180,7 +181,8 @@ test('respects custom contextmenu handlers, buttonProps gestures, disabled state
       onClick: () => { calls.push('disabled-click') },
     },
   })
-  assert.equal(((disabled.props as Record<string, unknown>).style as Record<string, unknown>).cursor, 'default')
+  assert.equal((disabled.props as Record<string, unknown>).disabled, true)
+  assert.equal(((disabled.props as Record<string, unknown>).style as Record<string, unknown>).cursor, undefined)
   let prevented = 0
   ;(disabled.props as { onContextMenu: (ev: unknown) => void }).onContextMenu({
     preventDefault() { prevented += 1 },
@@ -233,7 +235,9 @@ test('preserves opt-in trailing slide-out action mode via renderHeaderBadge(reve
 })
 
 test('published declarations do not leak @deepseek-ai or Node ambient references', async () => {
-  const dts = await readFile(fileURLToPath(new URL('../dist/header-badge.d.ts', import.meta.url)), 'utf8')
-  assert.doesNotMatch(dts, /@deepseek-ai\//)
-  assert.doesNotMatch(dts, /reference types="node"/)
+  for (const file of ['../dist/index.d.ts', '../dist/header-badge.d.ts', '../dist/reveal.d.ts']) {
+    const dts = await readFile(fileURLToPath(new URL(file, import.meta.url)), 'utf8')
+    assert.doesNotMatch(dts, /@deepseek-ai\//)
+    assert.doesNotMatch(dts, /reference types="node"/)
+  }
 })
