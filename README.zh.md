@@ -2,7 +2,8 @@
 
 [English](README.md) | 中文
 
-供 DeepSeek Harness 客户端插件复用的会话标题栏标签布局与悬停滑出操作按钮机制。
+供 DeepSeek Harness 客户端插件复用的会话标题栏徽章布局与交互机制（默认支持本体直接左键 / 右键打开菜单，
+亦保留可选的右侧悬停滑出按钮模式）。
 
 定位、不变量与验收标准见 [DESIGN.md](DESIGN.md)。
 
@@ -14,13 +15,15 @@
 pnpm add -D @miorin/dsh-header-badge
 ```
 
-- `useHeaderBadgeReveal(options)`：统一管理标签悬停、可见键盘焦点（自动排除 `data-dsh-automatic-focus`）、
-  弹层打开保持以及 portaled 弹层关闭后的 `:hover` 状态回收。
-- `renderHeaderBadge(reveal, props)` / `HeaderBadge`：
-  渲染统一的「14px 图标 + 单行截断文案 + 可折叠 24×24px 滑出按钮槽」（4px 间距、`overflow: clip`、160ms 滑出、
-  120ms 淡入淡出），支持通过 `wrapButton` 在按钮外包裹原生 `<Menu>` 锚点。
-- `isHoverCapable(win?)` / `isVisibleKeyboardFocus(target)`：共享悬停能力与焦点判定工具。
-- `HEADER_BADGE_*`：`renderHeaderBadge` 使用的统一样式常量（文字上限通过 `--dsh-header-badge-max-width` 调整，
-  默认 `12em`）。
-- `HEADER_BADGE_CSS`：共享样式表，优先保留会话标题（将超宽标签自然推进标题区右侧淡出裁剪，
-  避免悬停展开时晃动标题）并统一遵循 `prefers-reduced-motion: reduce`。
+- **默认直接点击模式（`trigger`）**：
+  直接调用 `renderHeaderBadge(props)` 或 `<HeaderBadge {...props} />` 并传入 `trigger`，
+  将整枚徽章渲染为 24px 高的安静 `<button>`，支持左键与右键打开对应菜单，
+  悬停 / 展开 / 活跃态与键盘聚焦由 `HEADER_BADGE_CSS` 驱动且无布局位移，支持 `wrapTrigger` 包裹原生 `<Menu>` 锚点。
+- **可选滑出按钮模式（`action` + `useHeaderBadgeReveal`）**：供需要独立右侧操作按钮的徽章选用；
+  `useHeaderBadgeReveal(options)` 管理标签悬停、可见键盘焦点（自动排除 `data-dsh-automatic-focus`）、
+  弹层打开保持及 portaled 弹层关闭后的 `:hover` 回收，`renderHeaderBadge(reveal, props)` 渲染可折叠 24×24px 滑出槽位。
+- **工具与样式常量**：`isHoverCapable(win?)`、`isVisibleKeyboardFocus(target)`、
+  `HEADER_BADGE_TRIGGER_STYLE` 与 `HEADER_BADGE_*`（文字上限通过 `--dsh-header-badge-max-width` 调整，
+  默认 `12em`；左右内边距可通过 `--dsh-header-badge-pad-x` 调整，默认 `6px`）。
+- **`HEADER_BADGE_CSS`**：共享样式表，优先保留会话标题（将超宽标签自然推进标题区右侧淡出裁剪）、
+  提供直接触发器的悬停 / 活跃 / 聚焦与零权重默认负外边距，并统一遵循 `prefers-reduced-motion: reduce`。

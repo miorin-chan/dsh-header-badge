@@ -9,6 +9,7 @@ export {
   HEADER_BADGE_ICON_STYLE,
   HEADER_BADGE_STYLE,
   HEADER_BADGE_TEXT_STYLE,
+  HEADER_BADGE_TRIGGER_STYLE,
   HeaderBadge,
   isHoverCapable,
   isVisibleKeyboardFocus,
@@ -22,4 +23,5 @@ export type {
   HeaderBadgeProps,
   HeaderBadgeReveal,
   HeaderBadgeRevealOptions,
+  HeaderBadgeTriggerProps,
 } from './header-badge.js'

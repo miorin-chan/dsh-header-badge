@@ -6,11 +6,13 @@ Where the two conflict, this file wins.
 
 ## Scope
 
-- This package is a build-time client library for DeepSeek Harness session-header badges
-  and their hover-reveal action buttons, not a DSH plugin.
+- This package is a build-time client library
+  for DeepSeek Harness session-header badges (direct left/right-click menu trigger by default,
+  plus an opt-in hover-reveal action button mode), not a DSH plugin.
   Keep it within the scope and invariants recorded in [DESIGN.md](DESIGN.md).
-- Keep the badge geometry, slide-out timing, hover capability check, and visible-keyboard-focus rule
-  in this single home so all header-badge plugins stay visually and behaviorally aligned.
+- Keep the badge geometry, direct-trigger styling, slide-out timing, hover capability check,
+  and visible-keyboard-focus rule in this single home so all header-badge plugins stay visually
+  and behaviorally aligned.
 
 ## Project documentation
 

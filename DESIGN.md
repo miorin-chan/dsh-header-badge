@@ -5,25 +5,26 @@
 ## 动机
 
 会话标题栏（`conversation.session.header.actions`）中的上下文标签——
-例如所属工作区（`dsh-workspace-title-badge`）与智能体预设（`dsh-agent-preset-switch`）——共享同一种交互形态：
-静息时只展示图标与单行文字，指针悬停、键盘可见聚焦或弹出层打开时在文字紧邻右侧滑出一枚 24×24px 操作按钮，
-无悬停能力的触屏设备常驻显示。
+例如所属工作区（`dsh-workspace-title-badge`）与智能体预设（`dsh-agent-preset-switch`）——
+共享同一种视觉与交互形态：静息时只展示图标与单行截断文字，不额外占用标题栏宽度；当用户把指针移上去时，
+不在右侧展开多余的小交互按钮，而是以 DSH 原生浅底高亮（`--dsw-alias-interactive-bg-hover`）反馈可点击性，
+让用户直接**左键或右键点击徽章本体**即可弹出对应菜单。
 
-此前两个插件各自维护实现：`dsh-workspace-title-badge` 在单个组件内控制布局与滑出状态，
-而 `dsh-preset-switch` 在官方只读预设标签旁另挂独立兄弟项并用负外边距和跨条目 CSS 选择器补齐悬停。
-结果导致两套机制反复漂移——宿主引入 `[data-slot-item]` 行根后兄弟选择器失效，
-且官方标签自带 `2px` 右内边距与 `Menu` 锚点外边距叠加，使预设箭头比工作区省略号多出肉眼可见的水平偏移。
-
-现在当前 DSH 支持 `list` 槽按 `id` 与 `priority` 遮蔽，两个插件都可以作为完整自包含的标题栏标签渲染，
-把布局、间距、滑出动画与焦点状态机收敛到同一构建期内联包，消除第二套实现与一切像素偏移。
+此前两个插件各自维护悬停滑出按钮，随后收敛到本包统一布局与动画。
+实际使用中，对只有单一菜单交互的标题栏徽章，悬停后再把鼠标挪到右侧滑出的小按钮上多了一步瞄准成本，
+且滑出槽位会向右侧挤压相邻徽章。
+因此本包将**直接点击模式（`trigger`）**确立为默认交互模式，
+同时保留**悬停滑出按钮模式（`action` + `useHeaderBadgeReveal`）**作为库级可选能力，
+供未来「本体主操作与右侧菜单分离」的徽章按需选用。
 
 ## 定位与边界
 
 | 提供 | 不提供 |
 | --- | --- |
-| 标题栏标签行布局、单行截断（默认 `12em`，支持 `--dsh-header-badge-max-width` 覆写）与 4px 间距、24px 折叠槽位（`overflow: clip`）、160ms/120ms 滑出按钮样式常量，以及共享样式 `HEADER_BADGE_CSS`（标题保底优先与 `prefers-reduced-motion` 降级） | 具体菜单组件、菜单数据、确认弹窗或上下文菜单桥接 |
-| 悬停能力检测 `isHoverCapable`、可见键盘焦点判定 `isVisibleKeyboardFocus`（自动排除 `data-dsh-automatic-focus`） | 宿主 slot 注册、工作区查询或智能体预设读写 |
-| 共享状态机 `useHeaderBadgeReveal`（含 portaled 弹层关闭后的 `:hover` 回收）、纯渲染器 `renderHeaderBadge` 与组件 `HeaderBadge` | 具体图标资源与多语言文案 |
+| 默认直接点击模式（`trigger`）：整枚徽章渲染为 24px 高的安静 `<button>`，支持左键与右键同时打开菜单（未另传 `onContextMenu` 时默认拦截浏览器菜单并复用 `onClick`，也可接入 DSH `useContextMenu` 手势），悬停 / 菜单打开 / 活跃态与可见键盘焦点由 `HEADER_BADGE_CSS` 通过自定义属性驱动，零布局抖动 | 具体菜单组件、菜单数据、确认弹窗或上下文菜单桥接 |
+| 纯展示模式（省略 `trigger` 与 `action`）：退化为静态 `<span>` 标签，不挂载交互态或悬停监听 | 宿主 slot 注册、工作区查询或智能体预设读写 |
+| 可选滑出按钮模式（`action` + `useHeaderBadgeReveal`）：24px 折叠槽位（`overflow: clip`）、160ms/120ms 滑出按钮样式常量、悬停能力检测 `isHoverCapable` 与可见键盘焦点判定 `isVisibleKeyboardFocus`（自动排除 `data-dsh-automatic-focus`） | 具体图标资源与多语言文案 |
+| 共享样式 `HEADER_BADGE_CSS`（标题 `<nav>` 保底优先、直接触发器悬停 / 聚焦 / 活跃态与 `:where()` 零权重默认负外边距、以及 `prefers-reduced-motion` 降级）、单行截断（默认 `12em`，支持 `--dsh-header-badge-max-width` 覆写）与共享渲染器 `renderHeaderBadge` / `HeaderBadge` | 具体窄屏断点策略 |
 
 ## 分发：构建期内联
 
@@ -35,8 +36,8 @@
 
 | 场景 | 可观察结果 |
 | --- | --- |
-| 几何与节奏完全统一 | 任意消费本包的标题栏标签在文字右侧与 24×24px 按钮盒之间保持严格一致的 4px 间距、0 → 24px 折叠槽位与 -10px → 0 滑出动画，不产生跨条目偏移。 |
-| 标题优先与无抖动 | 窄行下会话标题 `<nav>` 保持自身宽度（受标题区 `100%` 上限约束），徽标被自然向右推进标题区淡出裁剪；悬停展开按钮时不挤压或晃动左侧标题；`prefers-reduced-motion: reduce` 下禁用滑出过渡。 |
-| 焦点与弹层关闭回收 | 指针点开再关闭、按 `Escape`（触发 `data-dsh-automatic-focus`）或选择 portaled 菜单项后，只要指针不在标签上，按钮立即收回；真实键盘 `Tab` 聚焦时仍可滑出。 |
-| 触屏与降级 | 非 hover 设备常驻按钮；省略 `action` 时退化为纯展示标签且不挂载悬停监听。 |
+| 默认直接点击与零抖动 | 使用 `trigger` 的标题栏徽章静息时与普通文字标签一致；悬停、菜单展开或保持活跃态时呈现原生浅底高亮与前景色提升，不展开右侧滑出按钮，不改变徽章宽度或推动相邻项。 |
+| 左右键直达菜单 | 默认模式下左键与右键点击徽章均可打开菜单（默认右键阻止浏览器原生菜单并聚焦触发器）；消费者也可传入自定义 `onContextMenu` 或通过 `buttonProps` 接入 DSH `useContextMenu`，或传 `onContextMenu: false` 保留原生右键。 |
+| 标题优先与无冲突间距 | 窄行下会话标题 `<nav>` 保持自身宽度（受标题区 `100%` 上限约束），超宽徽标自然向右推进标题区淡出裁剪；触发器默认 `margin-inline: -3px` 使用 `:where()` 零权重，多插件重复注入 `HEADER_BADGE_CSS` 不会覆盖首位徽章的负外边距调整；`prefers-reduced-motion: reduce` 下禁用过渡动画。 |
+| 可选滑出模式与降级 | 仍需独立右侧按钮的徽章可通过 `useHeaderBadgeReveal` + `action` 复用原有滑出机制（含 `data-dsh-automatic-focus` 排除、触屏常驻与弹层关闭后 `:hover` 回收）；省略 `trigger` 与 `action` 时退化为纯展示 `<span>`。 |
 | 零宿主类型泄漏 | 编译产物与 `.d.ts` 不含 `@deepseek-ai/*` 或 Node 环境类型依赖。 |

@@ -2,7 +2,9 @@
 
 English | [中文](README.zh.md)
 
-Shared session-header badge layout and hover-reveal action button mechanism for DeepSeek Harness client plugins.
+Shared session-header badge layout and menu-trigger mechanism
+for DeepSeek Harness client plugins (direct left/right-click badge by default,
+with an opt-in hover-reveal trailing action button mode).
 
 Positioning, invariants, and acceptance criteria live in [DESIGN.md](DESIGN.md).
 
@@ -15,14 +17,17 @@ while keeping `react` external.
 pnpm add -D @miorin/dsh-header-badge
 ```
 
-- `useHeaderBadgeReveal(options)`: manages pointer hover, visible keyboard focus (excluding `data-dsh-automatic-focus`),
-  popup-open reveal, and post-close hover sync for portaled menus.
-- `renderHeaderBadge(reveal, props)` / `HeaderBadge`:
-  renders the unified icon + truncated text + collapsible 24×24px slide-out action slot (`4px` gap, `overflow: clip`,
-  `160ms` slide, `120ms` opacity fade), with an optional `wrapButton` hook for native `<Menu>` anchors.
-- `isHoverCapable(win?)` / `isVisibleKeyboardFocus(target)`: shared pointer-capability and focus helpers.
-- `HEADER_BADGE_*`: shared style constants used by `renderHeaderBadge` (including `--dsh-header-badge-max-width`,
-  defaulting to `12em`).
-- `HEADER_BADGE_CSS`: shared stylesheet that keeps the session title ahead
-  of `header.actions` badges (pushing overflowing badges into the header cluster's fade clip
-  and preventing hover-reveal title jumps) and respects `prefers-reduced-motion: reduce`.
+- **Default direct-click mode (`trigger`)**: pass `trigger` to `renderHeaderBadge(props)`
+  or `<HeaderBadge {...props} />` to render the whole badge as a quiet 24px `<button>`
+  that opens its menu on both left-click and right-click with zero layout shift and an optional `wrapTrigger` hook
+  for native `<Menu>` anchors.
+- **Opt-in slide-out action mode (`action` + `useHeaderBadgeReveal`)**:
+  for badges needing a separate trailing 24×24px button, `useHeaderBadgeReveal(options)` manages pointer hover,
+  visible keyboard focus (excluding `data-dsh-automatic-focus`), popup-open reveal,
+  and post-close hover sync for portaled menus, paired with `renderHeaderBadge(reveal, props)`.
+- **Helpers and style tokens**: `isHoverCapable(win?)`, `isVisibleKeyboardFocus(target)`,
+  `HEADER_BADGE_TRIGGER_STYLE`, and `HEADER_BADGE_*` (`--dsh-header-badge-max-width` defaults to `12em`;
+  `--dsh-header-badge-pad-x` defaults to `6px`).
+- **`HEADER_BADGE_CSS`**: shared stylesheet that keeps the session title ahead of `header.actions` badges,
+  styles direct-click trigger hover/open/focus states with zero-specificity `:where()` default margin,
+  and respects `prefers-reduced-motion: reduce`.
