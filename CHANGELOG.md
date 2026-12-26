@@ -2,7 +2,7 @@
 
 All notable changes to `@miorin/dsh-header-badge` will be documented in this file.
 
-## Unreleased
+## 0.1.2 — 2026-12-26
 
 - Add direct-click trigger mode (`trigger` / `HeaderBadgeTriggerProps` / `HEADER_BADGE_TRIGGER_STYLE`)
   as the default interactive mode for `renderHeaderBadge(props)` and `HeaderBadge`, opening the badge's menu
